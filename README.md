@@ -21,10 +21,13 @@ mercadinho-bom-preco-mvp/
 ├── .gitignore                   # Exclusões de arquivos temporários
 ├── docs/
 │   └── especificacao-mvp.md     # Resumo funcional das Telas 1, 2 e 3 e validação
-└── src/
-    ├── index.html               # Estrutura das telas do protótipo funcional
-    ├── styles.css               # Identidade visual, responsividade e alto contraste
-    └── app.js                   # Regras de negócio, validações, alertas e acessibilidade
+├── src/
+│   ├── index.html               # Estrutura das telas do protótipo funcional
+│   ├── styles.css               # Identidade visual, responsividade e alto contraste
+│   ├── domain.js                # Regras puras de validação, margem e alertas
+│   └── app.js                   # Fluxo de telas, eventos, modais e acessibilidade
+└── tests/
+    └── validacao-mvp.test.js    # Testes unitários das regras de negócio e alertas
 ```
 
 ## Como Executar Localmente
@@ -34,5 +37,14 @@ mercadinho-bom-preco-mvp/
 3. Utilize as credenciais fictícias de demonstração exibidas na Tela 1:
    - **Usuário:** `operador.teste`
    - **Senha:** `Teste@123`
+4. Na Tela 3, você pode pressionar `/` no teclado para focar diretamente no campo de busca.
+
+## Testes Automatizados
+
+Com o Node.js instalado, execute na raiz do projeto:
+
+```bash
+node --test tests/validacao-mvp.test.js
+```
 
 > **Aviso de Privacidade:** Todos os produtos, códigos, fornecedores e credenciais presentes neste repositório são exclusivamente fictícios para fins acadêmicos e de validação de protótipo.
