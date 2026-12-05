@@ -74,6 +74,23 @@ body {
   white-space: nowrap;
 }
 
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  background: var(--navy);
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  z-index: 100;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
 .hidden {
   display: none !important;
 }
@@ -747,4 +764,23 @@ body.high-contrast .btn-table {
 
 .modal-body {
   padding: 18px 20px;
+}
+
+@media (max-width: 640px) {
+  .top-header {
+    margin: 8px 10px 0;
+    padding: 14px 16px;
+  }
+
+  .header-slogan-wrap {
+    text-align: left;
+  }
+
+  .card-body {
+    padding: 16px;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
 }
