@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mercadinho Bom Preço — Sistema de Gerenciamento Comercial</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho global consistente com o protótipo -->
+    <header class="top-header" role="banner">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 64 56" width="52" height="44" fill="none">
+            <path d="M6 8h10l7 28h29l6-20H18" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <line x1="21" y1="22" x2="55" y2="22" stroke="#ffffff" stroke-width="2.6"/>
+            <line x1="23" y1="29" x2="53" y2="29" stroke="#ffffff" stroke-width="2.6"/>
+            <circle cx="26" cy="46" r="5" fill="#f58a07"/>
+            <circle cx="48" cy="46" r="5" fill="#f58a07"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Mercadinho Bom Preço</h1>
+          <p class="brand-subtitle">Sistema de Gerenciamento Comercial</p>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="header-slogan-wrap">
+          <p class="header-slogan">Organização, controle e melhor atendimento!</p>
+          <svg class="slogan-curve" viewBox="0 0 220 14" width="210" height="12" aria-hidden="true">
+            <path d="M4 10 Q110 2 216 9" stroke="#f58a07" stroke-width="3" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div id="session-pill" class="session-pill hidden" aria-live="polite">
+          <span id="session-user-label">Operador: —</span>
+          <button type="button" id="btn-logout" class="btn-logout">Sair</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main-content" class="main-content" tabindex="-1">
+      <!-- ==================== TELA 1: ACESSO E MENU PRINCIPAL ==================== -->
+      <section id="screen-1" class="screen active" aria-labelledby="t1-heading">
+        <h2 id="t1-heading" class="sr-only">Tela 1: Acesso ao Sistema e Menu Principal</h2>
+        <div class="two-col-grid">
+          <!-- Cartão de Acesso ao Sistema -->
+          <article class="card">
+            <div class="card-header">
+              <span class="card-icon" aria-hidden="true">🔒</span>
+              <h3>Acesso ao Sistema</h3>
+            </div>
+            <div class="card-body">
+              <p class="instruction-text">Informe seus dados para continuar:</p>
+
+              <form id="login-form" novalidate>
+                <div class="field-group">
+                  <label for="login-user">Usuário <span class="req">*</span></label>
+                  <div class="input-with-icon">
+                    <span class="field-icon" aria-hidden="true">👤</span>
+                    <input
+                      type="text"
+                      id="login-user"
+                      name="username"
+                      autocomplete="username"
+                      placeholder="Ex.: operador.teste"
+                      maxlength="40"
+                      required
+                    >
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="login-pass">Senha <span class="req">*</span></label>
+                  <div class="input-with-icon">
+                    <span class="field-icon" aria-hidden="true">🔒</span>
+                    <input
+                      type="password"
+                      id="login-pass"
+                      name="password"
+                      autocomplete="current-password"
+                      placeholder="Digite sua senha de teste"
+                      maxlength="40"
+                      required
+                    >
+                    <button
+                      type="button"
+                      id="btn-toggle-pass"
+                      class="icon-action-btn"
+                      aria-label="Mostrar ou ocultar senha"
+                      aria-pressed="false"
+                    >👁</button>
+                  </div>
+                </div>
+
+                <div id="login-feedback" class="feedback-msg" role="alert" aria-live="polite"></div>
+
+                <button type="submit" id="btn-login" class="btn btn-primary-navy btn-block">
+                  <span aria-hidden="true">↪</span> Entrar
+                </button>
+              </form>
+
+              <div class="divider-or"><span>ou</span></div>
+
+              <div class="info-box">
+                <span class="info-badge" aria-hidden="true">i</span>
+                <div>
+                  <p>Após o login, escolha uma opção no menu ao lado.</p>
+                  <p class="demo-hint"><strong>Demo fictícia:</strong> usuário <code>operador.teste</code> | senha <code>Teste@123</code></p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Cartão Menu Principal -->
+          <article class="card">
+            <div class="card-header">
+              <span class="card-icon" aria-hidden="true">⊞</span>
+              <h3>Menu Principal</h3>
+            </div>
+            <div class="card-body menu-body">
+              <p id="menu-lock-hint" class="menu-status-note">
+                Autentique-se ao lado para liberar as rotinas comerciais.
+              </p>
+
+              <button type="button" id="nav-to-register" class="menu-btn menu-btn-green">
+                <span class="menu-btn-left">
+                  <span class="menu-icon" aria-hidden="true">🧺</span>
+                  <span>Cadastrar Produtos</span>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+
+              <button type="button" id="nav-to-stock" class="menu-btn menu-btn-blue">
+                <span class="menu-btn-left">
+                  <span class="menu-icon" aria-hidden="true">📦</span>
+                  <span>Consultar Estoque</span>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+
+              <button type="button" id="nav-to-sale" class="menu-btn menu-btn-orange">
+                <span class="menu-btn-left">
+                  <span class="menu-icon" aria-hidden="true">🧾</span>
+                  <span>Registrar Venda</span>
+                </span>
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== TELA 2: CADASTRAR PRODUTOS ==================== -->
+      <section id="screen-2" class="screen hidden" aria-labelledby="t2-heading">
+        <article class="card single-card">
+          <div class="card-header card-header-between">
+            <div class="card-header-title">
+              <span class="card-icon" aria-hidden="true">🧺</span>
+              <h2 id="t2-heading">Cadastrar Produtos</h2>
+            </div>
+            <button type="button" class="btn-back-pill" data-action="back-to-menu">
+              &lt; Voltar ao Menu
+            </button>
+          </div>
+
+          <div class="card-body">
+            <div class="info-box compact">
+              <span class="info-badge" aria-hidden="true">i</span>
+              <p>Preencha os dados do produto para adicionar ao estoque. Campos com <strong>*</strong> são obrigatórios.</p>
+            </div>
+
+            <form id="product-form" novalidate>
+              <input type="hidden" id="editing-product-id" value="">
+
+              <div class="form-grid-2">
+                <!-- Coluna Esquerda -->
+                <div class="field-group">
+                  <label for="prod-barcode">Código de Barras</label>
+                  <div class="input-with-icon">
+                    <span class="field-icon" aria-hidden="true">║▌</span>
+                    <input
+                      type="text"
+                      id="prod-barcode"
+                      name="barcode"
+                      inputmode="numeric"
+                      maxlength="14"
+                      placeholder="Ex.: 7890000123456"
+                      aria-describedby="hint-barcode err-barcode"
+                    >
+                  </div>
+                  <small id="hint-barcode" class="field-hint">Use o leitor ou deixe vazio para gerar automático.</small>
+                  <small id="err-barcode" class="field-error" role="alert"></small>
+                </div>
+
+                <!-- Coluna Direita -->
+                <div class="field-group">
+                  <label for="prod-name">Nome do Produto <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="prod-name"
+                    name="name"
+                    maxlength="80"
+                    placeholder="Ex.: Arroz Tipo 1 Fictício 5kg"
+                    aria-describedby="err-name"
+                    required
+                  >
+                  <small id="err-name" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-category">Categoria <span class="req">*</span></label>
+                  <select id="prod-category" name="category" aria-describedby="err-category" required>
+                    <option value="">Selecione uma categoria</option>
+                    <option value="Mercearia">Mercearia</option>
+                    <option value="Bebidas">Bebidas</option>
+                    <option value="Frios">Frios</option>
+                    <option value="Hortifrúti">Hortifrúti</option>
+                    <option value="Limpeza">Limpeza</option>
+                    <option value="Padaria">Padaria</option>
+                  </select>
+                  <small id="err-category" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-unit">Unidade de Medida <span class="req">*</span></label>
+                  <select id="prod-unit" name="unit" aria-describedby="err-unit" required>
+                    <option value="">Selecione a unidade</option>
+                    <option value="pct">Pacote (pct)</option>
+                    <option value="un">Unidade (un)</option>
+                    <option value="kg">Quilo (kg)</option>
+                    <option value="L">Litro (L)</option>
+                    <option value="cx">Caixa (cx)</option>
+                  </select>
+                  <small id="err-unit" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-cost">Preço de Custo (R$)</label>
+                  <input
+                    type="text"
+                    id="prod-cost"
+                    name="costPrice"
+                    inputmode="decimal"
+                    maxlength="12"
+                    placeholder="Ex.: 21,50"
+                    aria-describedby="err-cost"
+                  >
+                  <small id="err-cost" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-price">Preço de Venda (R$) <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="prod-price"
+                    name="salePrice"
+                    inputmode="decimal"
+                    maxlength="12"
+                    placeholder="Ex.: 27,90"
+                    aria-describedby="hint-price err-price"
+                    required
+                  >
+                  <small id="hint-price" class="field-hint hint-positive">Informe um valor maior que R$ 0,00.</small>
+                  <small id="warn-margin" class="field-warning" role="status"></small>
+                  <small id="err-price" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-qty">Quantidade Inicial <span class="req">*</span></label>
+                  <input
+                    type="text"
+                    id="prod-qty"
+                    name="quantity"
+                    inputmode="decimal"
+                    maxlength="10"
+                    placeholder="Ex.: 24"
+                    aria-describedby="hint-qty err-qty"
+                    required
+                  >
+                  <small id="hint-qty" class="field-hint">Não aceita negativos; decimais apenas para kg ou L.</small>
+                  <small id="err-qty" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-min">Estoque Mínimo</label>
+                  <input
+                    type="text"
+                    id="prod-min"
+                    name="minStock"
+                    inputmode="decimal"
+                    maxlength="10"
+                    placeholder="Ex.: 5"
+                    aria-describedby="err-min"
+                  >
+                  <small id="err-min" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-expiry">Data de Validade</label>
+                  <input
+                    type="date"
+                    id="prod-expiry"
+                    name="expiryDate"
+                    aria-describedby="warn-expiry err-expiry"
+                  >
+                  <small id="warn-expiry" class="field-warning" role="status"></small>
+                  <small id="err-expiry" class="field-error" role="alert"></small>
+                </div>
+
+                <div class="field-group">
+                  <label for="prod-notes">Fornecedor / Observações</label>
+                  <input
+                    type="text"
+                    id="prod-notes"
+                    name="notes"
+                    maxlength="100"
+                    placeholder="Ex.: Distribuidora Modelo Ltda"
+                  >
+                </div>
+              </div>
+
+              <div id="form-global-error" class="feedback-msg" role="alert" aria-live="polite"></div>
+
+              <div class="form-actions">
+                <button type="submit" id="btn-save-product" class="btn btn-green">
+                  <span aria-hidden="true">✓</span> Salvar Produto
+                </button>
+                <button type="button" id="btn-clear-product" class="btn btn-neutral">
+                  Limpar Campos
+                </button>
+                <button type="button" id="btn-cancel-product" class="btn btn-outline-orange">
+                  <span aria-hidden="true">✕</span> Cancelar
+                </button>
+              </div>
+            </form>
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================== TELA 3: CONSULTAR ESTOQUE E ALERTAS ==================== -->
+      <section id="screen-3" class="screen hidden" aria-labelledby="t3-heading">
+        <article class="card single-card">
+          <div class="card-header card-header-between">
+            <div class="card-header-title">
+              <span class="card-icon" aria-hidden="true">📦</span>
+              <h2 id="t3-heading">Consultar Estoque e Alertas</h2>
+            </div>
+            <button type="button" class="btn-back-pill" data-action="back-to-menu">
+              &lt; Voltar ao Menu
+            </button>
+          </div>
+
+          <div class="card-body">
+            <!-- Banner de confirmação do fluxo central -->
+            <div id="stock-confirmation-banner" class="success-banner hidden" role="status" aria-live="polite">
+              <span class="status-symbol" aria-hidden="true">✓</span>
+              <span id="stock-confirmation-text"></span>
+            </div>
+
+            <!-- Cartões de resumo por prioridade (Cor + Ícone + Texto) -->
+            <div class="summary-cards" role="region" aria-label="Resumo de prioridades do estoque">
+              <button type="button" class="summary-card summary-critical" data-filter-btn="critical">
+                <span class="summary-icon" aria-hidden="true">⚠</span>
+                <div>
+                  <strong id="count-critical">0 Críticos</strong>
+                  <span>Reposição urgente ou vencimento</span>
+                </div>
+              </button>
+
+              <button type="button" class="summary-card summary-attention" data-filter-btn="attention">
+                <span class="summary-icon" aria-hidden="true">⏱</span>
+                <div>
+                  <strong id="count-attention">0 Em Atenção</strong>
+                  <span>Próximo do estoque mínimo</span>
+                </div>
+              </button>
+
+              <button type="button" class="summary-card summary-ok" data-filter-btn="available">
+                <span class="summary-icon" aria-hidden="true">✓</span>
+                <div>
+                  <strong id="count-available">0 Disponíveis</strong>
+                  <span>Estoque em nível normal</span>
+                </div>
+              </button>
+            </div>
+
+            <!-- Barra de busca e filtros -->
+            <div class="filter-toolbar">
+              <div class="search-box">
+                <label for="stock-search" class="sr-only">Buscar produto ou código</label>
+                <span class="field-icon" aria-hidden="true">🔍</span>
+                <input
+                  type="search"
+                  id="stock-search"
+                  placeholder="Buscar produto ou código..."
+                  maxlength="60"
+                >
+              </div>
+              <div class="filter-pills" role="group" aria-label="Filtrar produtos por estado">
+                <button type="button" class="pill-btn active" data-filter="all">Todos</button>
+                <button type="button" class="pill-btn" data-filter="critical">Críticos</button>
+                <button type="button" class="pill-btn" data-filter="attention">Em Atenção</button>
+              </div>
+            </div>
+
+            <!-- Tabela de listagem -->
+            <div class="table-wrap">
+              <table class="stock-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Produto</th>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Qtd. / Mín.</th>
+                    <th scope="col">Preço</th>
+                    <th scope="col">Estado / Prioridade</th>
+                    <th scope="col">Próxima Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="stock-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" id="btn-t3-new" class="btn btn-green">+ Cadastrar Novo Produto</button>
+              <button type="button" id="btn-t3-sale" class="btn btn-orange">Registrar Venda</button>
+              <button type="button" id="btn-t3-refresh" class="btn btn-neutral">Atualizar Lista</button>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Rodapé de acessibilidade persistente -->
+    <footer class="bottom-footer" role="contentinfo">
+      <div class="a11y-controls">
+        <span class="a11y-badge" aria-hidden="true">♿</span>
+        <span class="a11y-title">Acessibilidade:</span>
+        <button type="button" id="btn-a11y-keyboard" class="a11y-link">Use o teclado</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" id="btn-a11y-font" class="a11y-link" aria-pressed="false">Aumente o texto</button>
+        <span aria-hidden="true">|</span>
+        <button type="button" id="btn-a11y-contrast" class="a11y-link" aria-pressed="false">Contraste alto</button>
+      </div>
+      <div class="trust-badge">
+        <span aria-hidden="true">📶</span>
+        <span>Sistema seguro e confiável</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal acessível reutilizável (Repor estoque, Registrar venda rápida, Dicas de teclado, Confirmação) -->
+  <div id="app-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Título</h3>
+        <button type="button" id="modal-close" class="modal-close-btn" aria-label="Fechar janela">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
