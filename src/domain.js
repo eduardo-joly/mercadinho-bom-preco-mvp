@@ -13,6 +13,14 @@
 
   const FRACTIONAL_UNITS = new Set(["kg", "L"]);
 
+  function sanitizeText(raw, maxLength = 100) {
+    return String(raw || "")
+      .replace(/[\u0000-\u001F\u007F<>]/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLength);
+  }
+
   function parseLocaleNumber(raw) {
     if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
     if (typeof raw !== "string") return NaN;
@@ -65,14 +73,16 @@
 
   function validateProductInput(input, existingProducts = [], editingId = "") {
     const errors = {};
-    let barcode = String(input.barcode || "").trim();
-    const name = String(input.name || "").trim();
-    const category = String(input.category || "");
-    const unit = String(input.unit || "");
+    let barcode = sanitizeText(input.barcode, 14);
+    const name = sanitizeText(input.name, 80);
+    const category = sanitizeText(input.category, 40);
+    const unit = sanitizeText(input.unit, 10);
     const costRaw = String(input.costRaw || "").trim();
     const saleRaw = String(input.saleRaw || "").trim();
     const qtyRaw = String(input.qtyRaw || "").trim();
     const minRaw = String(input.minRaw || "").trim();
+    const rawExpiry = String(input.expiryDate || "").trim();
+    const expiryDate = /^\d{4}-\d{2}-\d{2}$/.test(rawExpiry) ? rawExpiry : "";
 
     if (barcode) {
       if (!/^\d{4,14}$/.test(barcode)) {
@@ -138,14 +148,15 @@
         salePrice: Number.isNaN(salePrice) ? 0 : salePrice,
         quantity: Number.isNaN(quantity) ? 0 : quantity,
         minStock: Number.isNaN(minStock) ? 0 : minStock,
-        expiryDate: String(input.expiryDate || ""),
-        notes: String(input.notes || "").trim()
+        expiryDate,
+        notes: sanitizeText(input.notes, 100)
       }
     };
   }
 
   return {
     FRACTIONAL_UNITS,
+    sanitizeText,
     parseLocaleNumber,
     formatMoney,
     daysUntil,
