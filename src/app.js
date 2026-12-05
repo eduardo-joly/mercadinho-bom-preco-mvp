@@ -6,9 +6,9 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "mercadinho_bom_preco_mvp_v1";
   const {
     FRACTIONAL_UNITS,
+    sanitizeText,
     parseLocaleNumber,
     formatMoney,
     daysUntil,
@@ -16,6 +16,8 @@
     evaluateProductStatus,
     validateProductInput
   } = window.MercadinhoDomain;
+  const { loadProducts: readStoredProducts, saveProducts: writeStoredProducts } =
+    window.MercadinhoStorage;
 
   function addDaysIso(days) {
     const d = new Date();
@@ -91,22 +93,11 @@
   };
 
   function loadProducts() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(DEFAULT_PRODUCTS);
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) && parsed.length ? parsed : structuredClone(DEFAULT_PRODUCTS);
-    } catch {
-      return structuredClone(DEFAULT_PRODUCTS);
-    }
+    return readStoredProducts(DEFAULT_PRODUCTS);
   }
 
   function saveProducts() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.products));
-    } catch {
-      // Ignora falhas de armazenamento local em modo restrito
-    }
+    writeStoredProducts(state.products);
   }
 
   // Referências DOM
@@ -186,7 +177,7 @@
 
   loginForm.addEventListener("submit", (e) => {
     e.preventDefault();
-    const user = loginUserInput.value.trim();
+    const user = sanitizeText(loginUserInput.value, 40);
     const pass = loginPassInput.value;
 
     if (!user || !pass) {
@@ -663,7 +654,7 @@
   }
 
   stockSearchInput.addEventListener("input", (e) => {
-    state.searchTerm = e.target.value;
+    state.searchTerm = sanitizeText(e.target.value, 60);
     renderStockScreen();
   });
 

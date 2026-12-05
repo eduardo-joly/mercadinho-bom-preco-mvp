@@ -2,11 +2,13 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 
 const {
+  sanitizeText,
   parseLocaleNumber,
   calculateMarginPercent,
   evaluateProductStatus,
   validateProductInput
 } = require("../src/domain.js");
+const { loadProducts, saveProducts } = require("../src/storage.js");
 
 test("parseLocaleNumber converte formato brasileiro e rejeita texto invalido", () => {
   assert.equal(parseLocaleNumber("27,90"), 27.9);
@@ -99,4 +101,25 @@ test("validateProductInput exige campos obrigatorios, impede duplicidade e restr
   assert.equal(validKgResult.valid, true);
   assert.ok(validKgResult.payload.barcode.startsWith("INT"));
   assert.equal(validKgResult.payload.quantity, 12.5);
+});
+
+test("sanitizeText remove tags HTML e caracteres de controle", () => {
+  const cleaned = sanitizeText("  <script>Arroz</script>\u0007 Tipo 1  ", 40);
+  assert.equal(cleaned, "scriptArroz/script Tipo 1");
+});
+
+test("MercadinhoStorage recupera fallback diante de JSON corrompido e persiste dados validos", () => {
+  const fallback = [{ id: "f1", name: "Item Base", salePrice: 10, quantity: 5 }];
+  const fakeBrokenStorage = {
+    getItem: () => "{json-invalido"
+  };
+  assert.deepEqual(loadProducts(fallback, fakeBrokenStorage), fallback);
+
+  const memory = new Map();
+  const fakeStorage = {
+    getItem: (k) => memory.get(k) ?? null,
+    setItem: (k, v) => memory.set(k, v)
+  };
+  assert.equal(saveProducts(fallback, fakeStorage), true);
+  assert.deepEqual(loadProducts([], fakeStorage), fallback);
 });
