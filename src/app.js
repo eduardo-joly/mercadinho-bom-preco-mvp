@@ -7,7 +7,15 @@
   "use strict";
 
   const STORAGE_KEY = "mercadinho_bom_preco_mvp_v1";
-  const FRACTIONAL_UNITS = new Set(["kg", "L"]);
+  const {
+    FRACTIONAL_UNITS,
+    parseLocaleNumber,
+    formatMoney,
+    daysUntil,
+    calculateMarginPercent,
+    evaluateProductStatus,
+    validateProductInput
+  } = window.MercadinhoDomain;
 
   function addDaysIso(days) {
     const d = new Date();
@@ -138,67 +146,7 @@
   const modalTitle = document.getElementById("modal-title");
   const modalBody = document.getElementById("modal-body");
 
-  // Utilitários de formatação e análise
-  function parseLocaleNumber(raw) {
-    if (typeof raw !== "string") return NaN;
-    const cleaned = raw.trim().replace(/\s+/g, "").replace(",", ".");
-    if (!cleaned || !/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
-    return Number(cleaned);
-  }
-
-  function formatMoney(value) {
-    return "R$ " + Number(value || 0).toFixed(2).replace(".", ",");
-  }
-
-  function daysUntil(isoDate) {
-    if (!isoDate) return null;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    const target = new Date(isoDate + "T00:00:00");
-    return Math.round((target - today) / (1000 * 60 * 60 * 24));
-  }
-
-  function evaluateProductStatus(product) {
-    const days = daysUntil(product.expiryDate);
-    if (days !== null && days < 0) {
-      return {
-        level: "critical",
-        label: "Vencido",
-        icon: "⚠",
-        actionLabel: "Verificar"
-      };
-    }
-    if (days !== null && days <= 7) {
-      return {
-        level: "critical",
-        label: days === 0 ? "Vence hoje" : `Vence em ${days} dia${days > 1 ? "s" : ""}`,
-        icon: "⏱",
-        actionLabel: "Verificar"
-      };
-    }
-    if (product.minStock > 0 && product.quantity < product.minStock) {
-      return {
-        level: "critical",
-        label: "Crítico",
-        icon: "!",
-        actionLabel: "Repor"
-      };
-    }
-    if (product.minStock > 0 && product.quantity <= product.minStock) {
-      return {
-        level: "attention",
-        label: "Atenção",
-        icon: "▲",
-        actionLabel: "Repor"
-      };
-    }
-    return {
-      level: "available",
-      label: "Disponível",
-      icon: "✓",
-      actionLabel: "Editar"
-    };
-  }
+  // Utilitários de formatação e análise carregados de domain.js
 
   // Navegação controlada por sessão
   function showScreen(targetId, options = {}) {
@@ -312,6 +260,15 @@
     const cost = parseLocaleNumber(costInput.value);
     const sale = parseLocaleNumber(priceInput.value);
     const warnMargin = document.getElementById("warn-margin");
+    const hintPrice = document.getElementById("hint-price");
+    const margin = calculateMarginPercent(cost, sale);
+
+    if (margin !== null && margin > 0) {
+      hintPrice.textContent = `Margem estimada sobre o custo: ${String(margin).replace(".", ",")}%`;
+    } else {
+      hintPrice.textContent = "Informe um valor maior que R$ 0,00.";
+    }
+
     if (!Number.isNaN(cost) && !Number.isNaN(sale) && sale > 0 && cost >= sale) {
       warnMargin.textContent = "Atenção: o preço de venda está menor ou igual ao preço de custo.";
     } else {
@@ -331,97 +288,50 @@
     e.preventDefault();
     clearFieldErrors();
 
-    let firstInvalid = null;
-    const markInvalid = (inputEl, errId, msg) => {
-      setFieldError(inputEl, errId, msg);
-      if (!firstInvalid) firstInvalid = inputEl;
-    };
-
     const editingId = editingIdInput.value;
-    let barcode = barcodeInput.value.trim();
-    const name = nameInput.value.trim();
-    const category = categoryInput.value;
-    const unit = unitInput.value;
-    const costRaw = costInput.value.trim();
-    const saleRaw = priceInput.value.trim();
-    const qtyRaw = qtyInput.value.trim();
-    const minRaw = minInput.value.trim();
-    const expiry = expiryInput.value;
-    const notes = notesInput.value.trim();
+    const result = validateProductInput(
+      {
+        barcode: barcodeInput.value,
+        name: nameInput.value,
+        category: categoryInput.value,
+        unit: unitInput.value,
+        costRaw: costInput.value,
+        saleRaw: priceInput.value,
+        qtyRaw: qtyInput.value,
+        minRaw: minInput.value,
+        expiryDate: expiryInput.value,
+        notes: notesInput.value
+      },
+      state.products,
+      editingId
+    );
 
-    if (barcode) {
-      if (!/^\d{4,14}$/.test(barcode)) {
-        markInvalid(barcodeInput, "err-barcode", "Informe apenas números (4 a 14 dígitos) ou deixe vazio.");
-      } else {
-        const duplicate = state.products.find((p) => p.barcode === barcode && p.id !== editingId);
-        if (duplicate) {
-          markInvalid(barcodeInput, "err-barcode", `Código já cadastrado para "${duplicate.name}".`);
+    if (!result.valid) {
+      const errorMap = {
+        barcode: [barcodeInput, "err-barcode"],
+        name: [nameInput, "err-name"],
+        category: [categoryInput, "err-category"],
+        unit: [unitInput, "err-unit"],
+        cost: [costInput, "err-cost"],
+        price: [priceInput, "err-price"],
+        qty: [qtyInput, "err-qty"],
+        min: [minInput, "err-min"]
+      };
+      let firstInvalid = null;
+      Object.entries(result.errors).forEach(([field, msg]) => {
+        const target = errorMap[field];
+        if (target) {
+          setFieldError(target[0], target[1], msg);
+          if (!firstInvalid) firstInvalid = target[0];
         }
-      }
-    } else {
-      barcode = "INT" + String(Date.now()).slice(-7);
-    }
-
-    if (name.length < 2) {
-      markInvalid(nameInput, "err-name", "Informe o Nome do Produto (mínimo 2 caracteres).");
-    }
-
-    if (!category) {
-      markInvalid(categoryInput, "err-category", "Selecione uma categoria para o produto.");
-    }
-
-    if (!unit) {
-      markInvalid(unitInput, "err-unit", "Selecione a unidade de medida.");
-    }
-
-    let costPrice = 0;
-    if (costRaw) {
-      costPrice = parseLocaleNumber(costRaw);
-      if (Number.isNaN(costPrice) || costPrice < 0) {
-        markInvalid(costInput, "err-cost", "Informe um preço de custo válido (0,00 ou maior).");
-      }
-    }
-
-    const salePrice = parseLocaleNumber(saleRaw);
-    if (Number.isNaN(salePrice) || salePrice <= 0) {
-      markInvalid(priceInput, "err-price", "Informe um Preço de Venda maior que R$ 0,00.");
-    }
-
-    const quantity = parseLocaleNumber(qtyRaw);
-    if (Number.isNaN(quantity) || quantity < 0) {
-      markInvalid(qtyInput, "err-qty", "Informe uma quantidade inicial válida (0 ou maior).");
-    } else if (unit && !FRACTIONAL_UNITS.has(unit) && !Number.isInteger(quantity)) {
-      markInvalid(qtyInput, "err-qty", "Para esta unidade, informe apenas números inteiros.");
-    }
-
-    let minStock = 0;
-    if (minRaw) {
-      minStock = parseLocaleNumber(minRaw);
-      if (Number.isNaN(minStock) || minStock < 0) {
-        markInvalid(minInput, "err-min", "Estoque mínimo não pode ser negativo.");
-      }
-    }
-
-    if (firstInvalid) {
+      });
       document.getElementById("form-global-error").textContent =
         "Revise os campos destacados antes de salvar o produto.";
-      firstInvalid.focus();
+      if (firstInvalid) firstInvalid.focus();
       return;
     }
 
-    const payload = {
-      id: editingId || "p" + Date.now(),
-      barcode,
-      name,
-      category,
-      unit,
-      costPrice,
-      salePrice,
-      quantity,
-      minStock,
-      expiryDate: expiry,
-      notes
-    };
+    const payload = result.payload;
 
     if (editingId) {
       const idx = state.products.findIndex((p) => p.id === editingId);
@@ -794,6 +704,16 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !modalBackdrop.classList.contains("hidden")) {
       closeModal();
+      return;
+    }
+    if (
+      e.key === "/" &&
+      state.currentScreen === "screen-3" &&
+      modalBackdrop.classList.contains("hidden") &&
+      document.activeElement.tagName !== "INPUT"
+    ) {
+      e.preventDefault();
+      stockSearchInput.focus();
     }
   });
 
